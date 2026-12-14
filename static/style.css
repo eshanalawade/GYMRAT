@@ -1,0 +1,45 @@
+/* CSS is the language that controls how things LOOK (shapes, spacing, borders). */
+
+/* Keep the content in a neat narrow column */
+.block-container {
+  padding: 50px 3rem !important;
+  max-width: 750px !important;
+}
+
+/* Square corners on buttons, inputs and dropdowns */
+button,
+.stButton button,
+input,
+textarea,
+[data-baseweb="select"] > div {
+  border-radius: 0 !important;
+}
+
+/* Buttons: dark with a thin border */
+.stButton button {
+  background-color: #181D2A !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* The counters (Total Reps etc.) become cards */
+[data-testid="stMetric"] {
+  background-color: #181D2A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1rem 1.2rem;
+  border-radius: 0;
+}
+
+[data-testid="stMetricValue"] {
+  font-size: 1.5rem !important;
+  font-weight: 400 !important;
+}
+
+[data-testid="stMetricLabel"] {
+  opacity: 0.6;
+}
+
+/* The login form box */
+[data-testid="stForm"] {
+  background-color: #181D2A;
+  border-radius: 0 !important;
+}

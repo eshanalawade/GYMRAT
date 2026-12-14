@@ -4,10 +4,14 @@ from services.persistence.exercise_repository import init_db
 from services.auth.login_wall import render_login_wall
 from services.state.session_defaults import initial_session_defaults
 from services.config.workout_config import EXERCISE_OPTIONS
+from pathlib import Path
+from services.ui.style_loader import load_css
 
 
 def main():
     st.set_page_config(page_title="Gymrat", page_icon="🏋️", layout="centered")
+        # Load our custom look (path is relative to this main.py file)
+    load_css(str(Path(__file__).parent / "static" / "style.css"))
 
     init_db()
 
