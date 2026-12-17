@@ -82,15 +82,18 @@ def main():
         st.info("👈 Choose your exercise, sets and reps in the sidebar, then press Start Workout.")
     else:
         # Shows the camera box with a START button.
-        webrtc_streamer(
-            key="gymrat-camera",                       # a unique name for this widget
-            mode=WebRtcMode.SENDRECV,                  # send video to Python AND show it back
-            video_processor_factory=VideoProcessorClass,  # our class above handles each frame
-            # STUN server: helps the browser and the app find each other
+         ctx = webrtc_streamer(
+            key="gymrat-camera",
+            mode=WebRtcMode.SENDRECV,
+            video_processor_factory=VideoProcessorClass,
             rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]},
-            media_stream_constraints={"video": True, "audio": False},  # camera yes, microphone no
-            async_processing=True,                     # keep the page responsive
+            media_stream_constraints={"video": True, "audio": False},
+            async_processing=True,
         )
+
+        # Tell the camera code which exercise the user picked
+         if ctx.video_processor:
+            ctx.video_processor.set_exercise(st.session_state["exercise_type"])
 
 
 if __name__ == "__main__":
