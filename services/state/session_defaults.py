@@ -25,6 +25,8 @@ def initial_session_defaults():
         "sets_completed": 0,
         "workout_completed": False,   # True after finishing all sets
         "live_metrics": {},           # newest numbers from the camera
+        "last_saved_sets_completed": 0,   # how many sets are already saved to the database
+        "set_cycle_started_at": 0.0,      # when the current set began (for timing)
     }
 
     for key, value in defaults.items():

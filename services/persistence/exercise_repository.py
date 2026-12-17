@@ -93,3 +93,42 @@ def get_or_create_user(username):
         user = create_user(username) #    then add them
 
     return user                      # 3. hand back the user either way
+
+# ---------- SAVING A FINISHED SET ----------
+# Every finished set (or group of sets) becomes ONE new row in the "exercises" table.
+def add_exercise(user_id, exercise_name, reps, sets, seconds):
+    conn = _get_connection()
+
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO exercises (user_id, exercise_name, reps, sets, time)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (user_id, exercise_name, reps, sets, seconds),
+        )
+
+
+# ---------- READING THE HISTORY ----------
+# One row per exercise per day, with the totals added up.
+def get_history(user_id):
+    conn = _get_connection()
+
+    # GROUP BY = "combine rows that share the same exercise and day"
+    # SUM(...)  = add up the numbers in each group
+    # 'localtime' converts the saved time (stored in UTC) to your own clock,
+    # so a workout at 11 pm doesn't land on the wrong date
+    return conn.execute(
+        """
+        SELECT exercise_name,
+               DATE(created_at, 'localtime') AS day,
+               SUM(reps) AS reps,
+               SUM(sets) AS sets,
+               SUM(time) AS seconds
+        FROM exercises
+        WHERE user_id = ?
+        GROUP BY exercise_name, day
+        ORDER BY day DESC, exercise_name
+        """,
+        (user_id,),
+    ).fetchall()
