@@ -6,6 +6,8 @@ from services.state.session_defaults import initial_session_defaults
 from services.config.workout_config import EXERCISE_OPTIONS
 from pathlib import Path
 from services.ui.style_loader import load_css
+from streamlit_webrtc import webrtc_streamer, WebRtcMode
+from services.vision.exercise_video_processor import VideoProcessorClass
 
 
 def main():
@@ -79,7 +81,16 @@ def main():
     if not workout_started:
         st.info("👈 Choose your exercise, sets and reps in the sidebar, then press Start Workout.")
     else:
-        st.success("Workout running. The camera will appear here in Step 5.")
+        # Shows the camera box with a START button.
+        webrtc_streamer(
+            key="gymrat-camera",                       # a unique name for this widget
+            mode=WebRtcMode.SENDRECV,                  # send video to Python AND show it back
+            video_processor_factory=VideoProcessorClass,  # our class above handles each frame
+            # STUN server: helps the browser and the app find each other
+            rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]},
+            media_stream_constraints={"video": True, "audio": False},  # camera yes, microphone no
+            async_processing=True,                     # keep the page responsive
+        )
 
 
 if __name__ == "__main__":
