@@ -23,6 +23,8 @@ def initial_session_defaults():
         "reps": 0,
         "current_set_reps": 0,
         "sets_completed": 0,
+        "workout_completed": False,   # True after finishing all sets
+        "live_metrics": {},           # newest numbers from the camera
     }
 
     for key, value in defaults.items():

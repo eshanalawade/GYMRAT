@@ -16,11 +16,13 @@ from detectors.shoulder_press import ShoulderPressDetector
 from detectors.lunges import LungesDetector
 from services.config.workout_config import POSE_CONNECTIONS, OVERLAY_FIELDS
 
+# Where the model file lives: GYMRAT/ml_models/pose_landmarker_full.task
 MODEL_PATH = Path(__file__).parent.parent.parent / "ml_models" / "pose_landmarker_full.task"
 
 
 class VideoProcessorClass(VideoProcessorBase):
     def __init__(self):
+        # Load the pose model once, when the camera starts
         options = vision.PoseLandmarkerOptions(
             base_options=python.BaseOptions(model_asset_path=str(MODEL_PATH)),
             running_mode=vision.RunningMode.VIDEO,
@@ -41,6 +43,7 @@ class VideoProcessorClass(VideoProcessorBase):
         self._exercise_type = "Squats"
         self._lock = threading.Lock()   # recv() and the page run in different threads
         self._last_ts = 0
+        self._latest_metrics = None     # CHANGE A: the "mailbox" with the newest numbers
 
     # Called by main.py to tell this class which exercise was chosen
     def set_exercise(self, exercise_type):
@@ -53,26 +56,44 @@ class VideoProcessorClass(VideoProcessorBase):
         with self._lock:
             return self._exercise_type
 
+    # CHANGE B: the camera thread puts the newest numbers in the mailbox
+    def set_latest_metrics(self, metrics):
+        with self._lock:
+            self._latest_metrics = dict(metrics)
+
+    # CHANGE B: the page reads them from the mailbox
+    def get_latest_metrics(self):
+        with self._lock:
+            return None if self._latest_metrics is None else dict(self._latest_metrics)
+
+    # Draw lines between joints, and a dot on each visible point
     def _draw_skeleton(self, image, landmarks):
         h, w = image.shape[:2]
+
         for start, end in POSE_CONNECTIONS:
             p1, p2 = landmarks[start], landmarks[end]
             if p1.visibility > 0.5 and p2.visibility > 0.5:
                 cv2.line(image, (int(p1.x * w), int(p1.y * h)),
                          (int(p2.x * w), int(p2.y * h)), (0, 255, 0), 4)
+
         for lm in landmarks:
             if lm.visibility > 0.5:
                 cv2.circle(image, (int(lm.x * w), int(lm.y * h)), 5, (255, 0, 0), -1)
 
+    # Write text on the video
     def _put_text(self, image, text, y):
         cv2.putText(image, text, (20, y), cv2.FONT_HERSHEY_SIMPLEX,
                     0.8, (0, 255, 0), 2, cv2.LINE_AA)
 
+    # Called for EVERY camera frame (about 30 times a second)
     def recv(self, frame):
-        image = cv2.flip(frame.to_ndarray(format="bgr24"), 1)
+        image = cv2.flip(frame.to_ndarray(format="bgr24"), 1)   # mirror
+
+        # MediaPipe wants RGB colours; the frame is BGR, so convert
         rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
 
+        # The model needs a timestamp that always increases
         ts = int(time.monotonic() * 1000)
         if ts <= self._last_ts:
             ts = self._last_ts + 1
@@ -82,10 +103,14 @@ class VideoProcessorClass(VideoProcessorBase):
         exercise = self.get_exercise()
 
         if result.pose_landmarks:
-            landmarks = result.pose_landmarks[0]
+            landmarks = result.pose_landmarks[0]        # the first person found
             self._draw_skeleton(image, landmarks)
 
-            metrics = self._detectors[exercise].process(landmarks)
+            metrics = self._detectors[exercise].process(landmarks)   # angles + rep counting
+
+            # CHANGE C: save the numbers to the mailbox for the page to read
+            metrics["pose_detected"] = True
+            self.set_latest_metrics(metrics)
 
             # Write the reps, then whichever fields this exercise uses
             y = 35
@@ -97,5 +122,10 @@ class VideoProcessorClass(VideoProcessorBase):
                 self._put_text(image, f"{label}: {value}{suffix}", y)
         else:
             self._put_text(image, "NO POSE DETECTED - show your full body", 35)
+
+            # CHANGE D: keep the old numbers, but note that nobody is in the frame
+            with self._lock:
+                if self._latest_metrics is not None:
+                    self._latest_metrics["pose_detected"] = False
 
         return av.VideoFrame.from_ndarray(image, format="bgr24")
