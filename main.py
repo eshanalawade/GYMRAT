@@ -12,6 +12,9 @@ from services.config.workout_config import EXERCISE_OPTIONS, OVERLAY_FIELDS
 from services.ui.style_loader import load_css
 from services.vision.exercise_video_processor import VideoProcessorClass
 from services.tracking.metrics import sync_metrics_update
+from services.coaching.coach import get_coach_message
+from services.coaching.speech import queue_speech, speak_pending
+from services.vision.turn import get_rtc_configuration
 
 
 def main():
@@ -31,8 +34,13 @@ def main():
     with st.sidebar:
         st.title("🏋️ Gymrat")
         st.caption(f"👤 Logged in as {st.session_state['username']}")
-        st.divider()
 
+        # Voice switch + a button to check that sound works
+        st.toggle("🔊 Coach voice", key="voice_on")
+        if st.button("Test voice", width="stretch"):
+            queue_speech(get_coach_message("voice_test"))
+
+        st.divider()
         st.subheader("Workout Plan")
 
         if not workout_started:
@@ -49,9 +57,10 @@ def main():
                 st.session_state["sets_completed"] = 0
                 st.session_state["workout_completed"] = False
                 st.session_state["live_metrics"] = {}
-                st.session_state["last_saved_sets_completed"] = 0      # nothing saved yet
-                st.session_state["set_cycle_started_at"] = time.time() # start the stopwatch
+                st.session_state["last_saved_sets_completed"] = 0
+                st.session_state["set_cycle_started_at"] = time.time()
                 st.session_state["workout_started"] = True
+                queue_speech(get_coach_message("workout_started"))
                 st.rerun()
         else:
             exercise = st.session_state["exercise_type"]
@@ -64,6 +73,7 @@ def main():
 
             if st.button("End Workout", width="stretch"):
                 st.session_state["workout_started"] = False
+                queue_speech(get_coach_message("workout_ended"))
                 st.rerun()
 
             st.divider()
@@ -88,11 +98,13 @@ def main():
 
     # ---------- MAIN AREA ----------
     st.title("Gymrat")
+    if st.session_state["last_phrase"]:
+        st.success(f"🤖 Coach: {st.session_state['last_phrase']}")
 
     if st.session_state["workout_completed"] and not workout_started:
         st.success("🎉 Workout complete! Great job.")
 
-    ctx = None   # stays None when no camera is showing
+    ctx = None
 
     if not workout_started:
         st.info("👈 Choose your exercise, sets and reps in the sidebar, then press Start Workout.")
@@ -101,7 +113,7 @@ def main():
             key="gymrat-camera",
             mode=WebRtcMode.SENDRECV,
             video_processor_factory=VideoProcessorClass,
-            rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]},
+            rtc_configuration=get_rtc_configuration(),
             media_stream_constraints={"video": True, "audio": False},
             async_processing=True,
         )
@@ -109,7 +121,6 @@ def main():
         if ctx.video_processor:
             ctx.video_processor.set_exercise(st.session_state["exercise_type"])
 
-        # Read the camera numbers and save any finished set
         sync_metrics_update(ctx)
 
     # ---------- WORKOUT HISTORY ----------
@@ -119,16 +130,19 @@ def main():
     rows = get_history(st.session_state["user_id"])
 
     if rows:
-        df = pd.DataFrame([dict(r) for r in rows])   # turn database rows into a table
+        df = pd.DataFrame([dict(r) for r in rows])
         df.columns = ["Exercise", "Date", "Reps", "Sets", "Time (sec)"]
         df["Time (sec)"] = df["Time (sec)"].round(0).astype(int)
         st.dataframe(df, hide_index=True, width="stretch")
     else:
         st.info("No workout history yet. Finish a set and it will appear here.")
 
+    # ---------- VOICE ----------
+    # Speak anything the coach queued during this run
+    speak_pending()
+
     # ---------- LIVE REFRESH ----------
-    # This must stay at the very END. st.rerun() stops the code below it,
-    # and we want the history table drawn on every refresh.
+    # Must stay at the very END (st.rerun stops the code below it)
     if ctx is not None and ctx.state.playing:
         time.sleep(0.25)
         st.rerun()
