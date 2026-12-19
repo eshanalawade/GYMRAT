@@ -1,45 +1,186 @@
-/* CSS is the language that controls how things LOOK (shapes, spacing, borders). */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
 
-/* Keep the content in a neat narrow column */
-.block-container {
-  padding: 50px 3rem !important;
-  max-width: 750px !important;
+:root {
+  --volt: #C8FF2E;
+  --ink: #0B0F14;
+  --card: #131A22;
+  --card-2: #18212B;
+  --line: rgba(255, 255, 255, 0.08);
+  --muted: #8B97A5;
+  --radius: 16px;
 }
 
-/* Square corners on buttons, inputs and dropdowns */
-button,
-.stButton button,
-input,
-textarea,
-[data-baseweb="select"] > div {
-  border-radius: 0 !important;
+/* ---------- Page ---------- */
+.stApp {
+  font-family: 'Inter', sans-serif;
+  background:
+    radial-gradient(800px 420px at 5% -8%, rgba(200, 255, 46, 0.12), transparent 60%),
+    radial-gradient(700px 400px at 100% 0%, rgba(255, 107, 74, 0.07), transparent 60%),
+    var(--ink);
+}
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stSidebar"] { background: #0E141B; border-right: 1px solid var(--line); }
+.block-container { max-width: 900px !important; padding-top: 2rem !important; }
+
+h1, h2, h3 {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  letter-spacing: 0.02em;
 }
 
-/* Buttons: dark with a thin border */
-.stButton button {
-  background-color: #181D2A !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+/* ---------- Buttons ---------- */
+.stButton > button,
+[data-testid="stFormSubmitButton"] > button {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+.stButton > button:hover { border-color: var(--volt); color: var(--volt); transform: translateY(-1px); }
+
+button[kind="primary"],
+button[data-testid="stBaseButton-primary"],
+button[data-testid="stBaseButton-primaryFormSubmit"] {
+  background: var(--volt) !important;
+  color: #0B0F14 !important;
+  border-color: var(--volt) !important;
+  font-weight: 700 !important;
 }
 
-/* The counters (Total Reps etc.) become cards */
+/* ---------- Inputs, alerts, tables ---------- */
+[data-baseweb="select"] > div,
+.stNumberInput input,
+.stTextInput input { border-radius: 12px !important; }
+[data-testid="stForm"] { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+[data-testid="stAlert"] { border-radius: 14px; }
+[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; }
+
+/* ---------- Stat cards (st.metric) ---------- */
 [data-testid="stMetric"] {
-  background-color: #181D2A;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 1rem 1.2rem;
-  border-radius: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--volt);
+  border-radius: 14px;
+  padding: 0.9rem 1.1rem;
 }
-
+[data-testid="stMetricLabel"] { color: var(--muted); }
 [data-testid="stMetricValue"] {
-  font-size: 1.5rem !important;
-  font-weight: 400 !important;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
 }
 
-[data-testid="stMetricLabel"] {
-  opacity: 0.6;
+/* ---------- Hero ---------- */
+.gr-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 64px 36px;
+  margin-bottom: 1.2rem;
+  border: 1px solid var(--line);
+  background-color: var(--card);
+  background-image:
+    linear-gradient(115deg, rgba(11, 15, 20, 0.94) 20%, rgba(11, 15, 20, 0.55) 100%),
+    var(--hero-img, none);
+  background-size: cover;
+  background-position: center;
+}
+.gr-hero::after {
+  content: "";
+  position: absolute;
+  width: 380px; height: 380px;
+  right: -120px; top: -140px;
+  background: radial-gradient(circle, rgba(200, 255, 46, 0.28), transparent 65%);
+  pointer-events: none;
+}
+.gr-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(200, 255, 46, 0.35);
+  background: rgba(200, 255, 46, 0.08);
+  color: var(--volt);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+}
+.gr-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--volt);
+  animation: gr-pulse 1.8s infinite;
+}
+@keyframes gr-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(200, 255, 46, 0.6); }
+  70%  { box-shadow: 0 0 0 10px rgba(200, 255, 46, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 255, 46, 0); }
+}
+.gr-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: clamp(44px, 8vw, 84px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  margin: 18px 0 14px;
+  color: #fff;
+}
+.gr-accent { color: var(--volt); }
+.gr-sub { max-width: 520px; color: #B7C2CE; font-size: 17px; line-height: 1.6; }
+
+/* ---------- Feature cards and steps ---------- */
+.gr-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 1.2rem;
+}
+.gr-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.gr-card:hover { transform: translateY(-4px); border-color: rgba(200, 255, 46, 0.45); }
+.gr-icon { font-size: 26px; margin-bottom: 10px; }
+.gr-card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.03em;
+}
+.gr-card-text { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 4px; }
+
+.gr-steps { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem; }
+.gr-step {
+  flex: 1 1 180px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: 14px;
+  background: var(--card-2);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  color: #D5DCE4; font-size: 14px;
+}
+.gr-step b {
+  display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--volt); color: var(--ink); font-weight: 800;
 }
 
-/* The login form box */
-[data-testid="stForm"] {
-  background-color: #181D2A;
-  border-radius: 0 !important;
+/* ---------- Workout screen ---------- */
+.gr-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0.8rem; }
+.gr-pill {
+  padding: 6px 14px; border-radius: 999px;
+  background: var(--card-2); border: 1px solid var(--line);
+  font-size: 13px; font-weight: 600; color: #D5DCE4;
+}
+.gr-pill-volt { background: var(--volt); color: var(--ink); border-color: var(--volt); }
+.gr-coach {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; border-radius: 14px; margin-bottom: 0.8rem;
+  background: linear-gradient(90deg, rgba(200, 255, 46, 0.12), rgba(200, 255, 46, 0.03));
+  border: 1px solid rgba(200, 255, 46, 0.25);
+}
+.gr-coach-tag {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
+  background: var(--volt); color: var(--ink);
+  padding: 4px 8px; border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .gr-hero { padding: 40px 22px; }
 }

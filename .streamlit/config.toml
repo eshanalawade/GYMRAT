@@ -1,7 +1,6 @@
-# Colour theme. Streamlit applies this automatically, no Python needed.
 [theme]
 base = "dark"
-primaryColor = "#F5A623"            # accent colour (buttons, highlights)
-backgroundColor = "#0A0D14"         # main page background
-secondaryBackgroundColor = "#111520" # sidebar and cards
-textColor = "#FFFFFF"
+primaryColor = "#C8FF2E"
+backgroundColor = "#0B0F14"
+secondaryBackgroundColor = "#131A22"
+textColor = "#F2F5F7"
